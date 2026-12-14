@@ -106,6 +106,24 @@ which differs from the standard Ye inventory in `north.json`.
 `zh_sound.text_to_syllables` accepts hanzi only when the optional `pypinyin` package is
 installed (`pip install "tujia-nlp[zh]"`); plain pinyin input needs nothing extra.
 
+### Toned IPA for synthesis
+
+Use `syllable.parse_ipa_word` on one word at a time, after splitting punctuation.
+It preserves nasalization, aspiration and vowel distinctions in NFC. The
+recognizer-oriented `split_head` and `expand_symbols` retain their existing behavior.
+
+```python
+from tujia_nlp import syllable
+
+syllable.parse_ipa_word("kã³⁵sɿ˨˩")  # [("kã", "35"), ("sɿ", "21")]
+syllable.parse_ipa_word("ŋa", allow_unmarked=True)  # [("ŋa", None)]
+```
+
+Tones can be ASCII digits, superscripts or Chao letters. Unknown tones raise
+`ValueError` even with `allow_unmarked=True`. A consumer can choose a default
+for a missing final tone. Map source-specific contours before parsing.
+The parser does not check the phoneme inventory or infer unmarked boundaries.
+
 ### Attested syllable inventory
 
 `inventory` answers "does this syllable exist", which is what ASR post-processing, TTS

@@ -80,6 +80,22 @@ corpus.to_ipa("xi2")               # [{"ipa": "ɕi", ...}]  语料罗马字
 `zh_sound.text_to_syllables` 处理汉字需要可选依赖 `pypinyin`（`pip install "tujia-nlp[zh]"`），
 纯拼音输入无需额外安装。
 
+### 语音合成用的带调 IPA
+
+先处理词界和标点，再将单个词交给 `syllable.parse_ipa_word`。音段转为 NFC，
+保留鼻化、送气和元音区别。`split_head` 和 `expand_symbols` 的原有行为保持不变。
+
+```python
+from tujia_nlp import syllable
+
+syllable.parse_ipa_word("kã³⁵sɿ˨˩")  # [("kã", "35"), ("sɿ", "21")]
+syllable.parse_ipa_word("ŋa", allow_unmarked=True)  # [("ŋa", None)]
+```
+
+每个音节可用普通数字、上标数字或五度调符。未知调值会引发 `ValueError`。
+开启 `allow_unmarked` 时，词尾无调号的部分整体返回，调值为 `None`，由调用方决定如何处理。
+来源特有的调值需先按资料规范映射。该接口不检查声韵搭配，也不推断缺失的音节边界。
+
 ## 🛠️ 硬件与技术栈
 - 开发设备：Mac Studio M2 Ultra 128GB，基于MLX实现本地离线训练/推理
 - 语音模型：OpenAI Whisper、VITS、FishSpeech
