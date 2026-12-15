@@ -74,8 +74,12 @@ def normalize(tone: str, dialect: str | None = None) -> str:
         return tone
     if tone in LETTER_TO_CHAO:
         return LETTER_TO_CHAO[tone]
-    if all(ch in _SUP_DIGITS for ch in tone):
-        return from_superscript(tone)
+    if all(ch in _SUP_DIGITS for ch in tone) or re.fullmatch(r"[1-5]{1,2}", tone or ""):
+        digits = from_superscript(tone)
+        # The default inventory is the northern four tones. Dialect tones such as
+        # ²⁴ are only valid when a dialect is given, so they must not slip through.
+        _check(digits)
+        return digits
     raise ValueError(
         f"cannot read tone {tone!r}; expected one of {CHAO_TONES}, "
         f"their superscript forms, or {'/'.join(LETTER_TO_CHAO)}"
