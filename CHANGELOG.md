@@ -3,11 +3,21 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [0.5.0] - 2026-12-15
 
 ### 新增
 
-- `syllable.parse_ipa_word()` 按音节解析带调 IPA，保留鼻化等音段区别并区分缺调和未知调值。
+- **方言调系 `tujia_nlp.dialects`**：收录 Zhou (2020) 的 `north`/`ts`/`fx`/`xr`/`xl`/`cb`/`cj`
+  调系，提供 `ToneSystem`、`available_tone_systems()`、`inventory()`、
+  `from_pack()`、`to_canonical()`；`tones.normalize/to_canonical/inventory`
+  与 `ye.to_ipa/to_ye` 接受 `dialect` 参数，不传时行为与 0.4.0 相同。
+- `syllable.parse_ipa_word()` 按音节解析带调 IPA，保留鼻化等音段区别并区分缺调和未知调值；
+  新增 `dialect` 参数，按指定方言的调值集合校验。
+
+### 修复
+
+- `tones.normalize()` 不再让四调之外的调值（如 `²⁴`）从上标路径静默通过；
+  默认路径恢复四调校验，方言调值需显式传 `dialect`。
 
 ## [0.4.0] - 2026-11-15
 
