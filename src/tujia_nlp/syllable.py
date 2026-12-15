@@ -9,7 +9,6 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from typing import List, Optional, Tuple
-
 from . import tones
 
 SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹"
@@ -44,7 +43,7 @@ _TONE_RUN = re.compile(f"[0-9{SUP}{_CHAO_LEVELS}]+")
 
 
 def parse_ipa_word(
-    word: str, *, allow_unmarked: bool = False
+    word: str, *, allow_unmarked: bool = False, dialect: Optional[str] = None
 ) -> List[Tuple[str, Optional[str]]]:
     """Split one IPA word at tone runs, preserving segmental distinctions.
 
@@ -56,6 +55,10 @@ def parse_ipa_word(
     [('kã', '35'), ('sɿ', '21')]
     >>> parse_ipa_word("la", allow_unmarked=True)
     [('la', None)]
+
+    With ``dialect``, tones are validated against that dialect's inventory
+    (see :mod:`tujia_nlp.dialects`) instead of the northern four tones, so
+    e.g. ``dialect="ts"`` accepts ``²⁴``.
 
     Separate words and punctuation before calling. An unmarked trailing
     span can only be returned as a single unit. This function does not
@@ -81,7 +84,7 @@ def parse_ipa_word(
         # Avoid turning malformed mixed runs such as 3˥ into a valid 35.
         if all(ch in _CHAO_LEVELS for ch in raw):
             raw = raw.translate(_LEVEL_TO_DIGIT)
-        tone = tones.normalize(raw)
+        tone = tones.normalize(raw, dialect)
         result.append((shape, tone))
         start = match.end()
     if start < len(word):

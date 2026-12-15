@@ -64,3 +64,10 @@ def test_existing_asr_path_still_expands_and_strips():
     assert syllable.split_head("ʦɿ⁵⁵kã³⁵") == [("tsɨ", 55), ("ka", 35)]
     assert syllable.clean_ipa("kãɿ") == "kaɿ"
     assert syllable.parse_ipa_word("ʦɿ⁵⁵kã³⁵") == [("ʦɿ", "55"), ("kã", "35")]
+
+
+def test_dialect_tones_are_opt_in():
+    # 默认仍是北部四调：24 报错；指定调系后按该方言的调值集合校验。
+    with pytest.raises(ValueError):
+        syllable.parse_ipa_word("ka²⁴")
+    assert syllable.parse_ipa_word("ka²⁴", dialect="ts") == [("ka", "24")]
