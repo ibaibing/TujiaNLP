@@ -7,8 +7,9 @@ Public entry points::
     to_ipa("laf")              -> "la35"
     format_syllable("la35", "ye") -> "laf"
 
-North (Longshan/Yongshun/Laifeng) is the only dialect shipped as of 0.1.0;
-``dialect="south"`` raises until a south table is added.
+North is the only syllable table shipped; dialect codes from
+:mod:`tujia_nlp.dialects` (``ts``/``fx``/``xr``/``xl``/``cb``/``cj``) select the
+tone system and fall back to the dialect family's syllable table.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from . import tones
+from . import dialects, tones
 
 _DATA_DIR = Path(__file__).parent / "data"
 _SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹"
@@ -114,7 +115,17 @@ def _lookup(table: dict, shape: str):
 
 @lru_cache(maxsize=None)
 def _load(dialect: str) -> dict:
-    path = _DATA_DIR / f"{dialect}.json"
+    name = dialect
+    path = _DATA_DIR / f"{name}.json"
+    if not path.exists():
+        # Dialect codes (ts/xr/xl/cb...) select a tone system, not a syllable
+        # table; reuse the family table.
+        try:
+            family = dialects.get(dialect).family
+        except ValueError:
+            family = dialect
+        name = "north" if family == "north" else "south" if family == "south" else dialect
+        path = _DATA_DIR / f"{name}.json"
     if not path.exists():
         available = sorted(p.stem for p in _DATA_DIR.glob("*.json"))
         raise ValueError(
@@ -146,14 +157,23 @@ def _has_initial(shape: str) -> bool:
     return bool(shape) and shape[0] not in "aeiouɤɛœəɐɑɒæ"
 
 
-def split_tone(label: str) -> tuple[str, str]:
-    """``"la35"`` / ``"la³⁵"`` / ``"la2"`` -> ``("la", "35")``; no tone -> ``(label, "")``."""
+def split_tone(label: str, dialect: str = "north") -> tuple[str, str]:
+    """``"la35"`` / ``"la³⁵"`` / ``"la2"`` -> ``("la", "35")``; no tone -> ``(label, "")``.
+
+    Two-digit tones are validated against ``dialect``. Single-digit tone
+    categories are only meaningful for the four-tone dialects (north/fx/xl).
+    """
     text = label.strip()
     match = _TONE_AT_END.match(text)
     if match:
-        return match.group(1), tones.normalize(match.group(2))
+        return match.group(1), tones.normalize(match.group(2), dialect=dialect)
     category = _TONE_DIGIT_AT_END.match(text)
     if category:
+        if dialect not in ("north", "fx", "xl"):
+            raise ValueError(
+                f"single-digit tone category is not defined for dialect {dialect!r}; "
+                "use a two-digit Chao value"
+            )
         return category.group(1), _TONE_DIGIT_TO_CHAO[category.group(2)]
     return text, ""
 
@@ -164,7 +184,7 @@ def to_ye(label: str, dialect: str = "north") -> str:
     Both spellings are accepted: ``"kaŋ35"`` and ``"kã35"`` hit the same Ye entry.
     The table is queried as stored; the other spelling is converted first.
     """
-    shape, tone = split_tone(label)
+    shape, tone = split_tone(label, dialect=dialect)
     table = _load(dialect)["syllables"]
     ye = _lookup(table, shape)
     if ye is None:
@@ -183,7 +203,10 @@ def to_ye(label: str, dialect: str = "north") -> str:
         return shape + tones.to_superscript(tone) if tone else shape
     if not tone:
         return ye
-    return ye + tones.to_letter(tone)
+    canonical = tones.to_canonical(tone, dialect)
+    if canonical in tones.CHAO_TO_LETTER:
+        return ye + tones.to_letter(canonical)
+    return ye + tones.to_superscript(tone)
 
 
 def _split_ye(label: str) -> tuple[str, str]:
@@ -218,7 +241,10 @@ def to_ipa(label: str, dialect: str = "north") -> str:
     shape = table.get(base) or _CORPUS_SHAPE_ALIASES.get(base) or _gh_fallback(base)
     if shape is None:
         raise ValueError(f"cannot convert Ye syllable {label!r} for dialect {dialect!r}")
-    return normalize_shape(shape) + tone
+    out = normalize_shape(shape)
+    if tone:
+        out += dialects.from_canonical(tone, dialect) if dialect != "north" else tone
+    return out
 
 
 def format_syllable(label: str, fmt: str = "ascii", dialect: str = "north") -> str:
@@ -227,10 +253,10 @@ def format_syllable(label: str, fmt: str = "ascii", dialect: str = "north") -> s
     ``ascii`` -> ``la35``, ``ipa`` -> ``la³⁵``, ``ye`` -> ``laf``.
     """
     if fmt == "ascii":
-        shape, tone = split_tone(label)
+        shape, tone = split_tone(label, dialect=dialect)
         return shape + tone
     if fmt == "ipa":
-        shape, tone = split_tone(label)
+        shape, tone = split_tone(label, dialect=dialect)
         return shape + tones.to_superscript(tone) if tone else shape
     if fmt == "ye":
         return to_ye(label, dialect=dialect)

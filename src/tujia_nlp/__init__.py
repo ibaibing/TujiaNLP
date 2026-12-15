@@ -18,7 +18,14 @@ Submodules:
     lexicon     open vocabulary packs shipped under data/packs/
 """
 
-from . import corpus, inventory, lexicon
+from . import corpus, dialects, inventory, lexicon
+from .dialects import (
+    ToneSystem,
+    available_tone_systems,
+    from_pack,
+    inventory as tone_inventory,
+    to_canonical,
+)
 from .lexicon import pack_dir, pack_entries, pack_lexicon_path, pack_manifest
 from .tones import (
     CHAO_TONES,
@@ -45,10 +52,14 @@ __all__ = [
     "CHAO_TONES",
     "CHAO_TO_LETTER",
     "LETTER_TO_CHAO",
+    "ToneSystem",
     "available_dialects",
+    "available_tone_systems",
     "corpus",
+    "dialects",
     "format_syllable",
     "from_letter",
+    "from_pack",
     "from_superscript",
     "inventory",
     "lexicon",
@@ -59,9 +70,11 @@ __all__ = [
     "pack_lexicon_path",
     "pack_manifest",
     "split_tone",
+    "to_canonical",
     "to_ipa",
     "to_letter",
     "to_superscript",
     "to_ye",
+    "tone_inventory",
     "__version__",
 ]
