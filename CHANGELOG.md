@@ -3,6 +3,26 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.6.0] - 2026-12-16
+
+### 新增
+
+- **共享词库层 `tujia_nlp.lexicon`**（原分散在 tujia-asr 与 tujia-llm 的词库逻辑上移，三个模型共用）：
+  - `LexiconIndex` / `read_entries` / `is_southern_entry`：按 `w` 去重、shape/tone 索引；
+    标注为南部的词条，非四调音节进入 `extra_shapes`（只按形状匹配、不进调候选），
+    默认北部词表行为不变。
+  - `tujia_nlp.lexicon.query`：`LexiconLookup`、`Entry`、`strip_tones`、
+    `gloss_senses`、`query_senses`——中/土查词、释义归一与音节库存校验。
+  - `tujia_nlp.lexicon.bizic`：bizic `dictionary.json.gz` 的只读投影
+    （北部推断调系并归一到四调；南部保留原调；未标明/南北混合跳过；按来源数去重）。
+
+### 变更
+
+- `tujia_nlp.lexicon` 由单模块改为子包（`__init__.py` / `index.py` / `query.py` /
+  `bizic.py`）；原有 `pack_*` 与包内数据路径不变。
+- 顶层导出 `LexiconIndex`、`LexiconLookup`、`Entry`、`read_entries`、
+  `is_southern_entry`、`strip_tones`、`gloss_senses`、`query_senses`。
+
 ## [0.5.0] - 2026-12-15
 
 ### 新增

@@ -15,7 +15,7 @@ Submodules:
     inventory   closed syllable inventory: is_legal / nearest / analyze
     phone_norm  phone-symbol normalisation across recognisers
     zh_sound    pinyin / hanzi to approximate phone sequences
-    lexicon     open vocabulary packs shipped under data/packs/
+    lexicon     open vocabulary packs + shared index / query / bizic layers
 """
 
 from . import corpus, dialects, inventory, lexicon
@@ -26,7 +26,20 @@ from .dialects import (
     inventory as tone_inventory,
     to_canonical,
 )
-from .lexicon import pack_dir, pack_entries, pack_lexicon_path, pack_manifest
+from .lexicon import (
+    Entry,
+    LexiconIndex,
+    LexiconLookup,
+    gloss_senses,
+    is_southern_entry,
+    pack_dir,
+    pack_entries,
+    pack_lexicon_path,
+    pack_manifest,
+    query_senses,
+    read_entries,
+    strip_tones,
+)
 from .tones import (
     CHAO_TONES,
     CHAO_TO_LETTER,
@@ -46,12 +59,15 @@ from .ye import (
     to_ye,
 )
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "CHAO_TONES",
     "CHAO_TO_LETTER",
+    "Entry",
     "LETTER_TO_CHAO",
+    "LexiconIndex",
+    "LexiconLookup",
     "ToneSystem",
     "available_dialects",
     "available_tone_systems",
@@ -61,7 +77,9 @@ __all__ = [
     "from_letter",
     "from_pack",
     "from_superscript",
+    "gloss_senses",
     "inventory",
+    "is_southern_entry",
     "lexicon",
     "normalize",
     "normalize_shape",
@@ -69,7 +87,10 @@ __all__ = [
     "pack_entries",
     "pack_lexicon_path",
     "pack_manifest",
+    "query_senses",
+    "read_entries",
     "split_tone",
+    "strip_tones",
     "to_canonical",
     "to_ipa",
     "to_letter",

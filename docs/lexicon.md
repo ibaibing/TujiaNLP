@@ -203,3 +203,19 @@ tujia-asr audio.wav --dict packs/tujia-open-core/lexicon.jsonl
 The open-core pack is a **core vocabulary**, not a comprehensive decoding
 lexicon. For arbitrary speech, syllable output is the honest floor; word
 decoding works best with a user-supplied, comprehensive lexicon.
+
+## Shared Python layers (TujiaNLP >= 0.6.0)
+
+The query/index logic used by the downstream models now lives in this package:
+
+| Module | Contents | Used by |
+| --- | --- | --- |
+| `tujia_nlp.lexicon` | bundled packs (`pack_entries` / `pack_dir`) + re-exports | all |
+| `tujia_nlp.lexicon.index` | `read_entries`, `LexiconIndex` (dedupe, shape/tone index, `is_southern_entry`) | ASR word decoder / postprocess |
+| `tujia_nlp.lexicon.query` | `LexiconLookup`, `Entry`, `strip_tones`, `gloss_senses`, `query_senses`, verification | LLM lookup / refusal |
+| `tujia_nlp.lexicon.bizic` | read-only projection of bizic `dictionary.json.gz` into lexicon rows | offline exporter + online Space reader |
+
+Southern rows (`variety: 南部` / southern labels) keep their original tone values
+(no southern-to-northern canonical mapping); their non-four-tone syllables still
+enter `LexiconIndex.shapes()` so they can be matched by shape only, and never
+enter `tones_for()`.
