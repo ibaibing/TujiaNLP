@@ -3,6 +3,21 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.7.0] - 2026-12-19
+
+### 新增
+
+- **统一输入/输出规范化层 `tujia_nlp.normalize`**：
+  - `normalize_ipa()`：送气 `ph/th/kh/tsh/tɕh/tʂh` → `pʰ/tʰ/kʰ/tsʰ/tɕʰ/tʂʰ`、
+    声调数字转上标/ASCII、拆分声母合并、符号异体（`ʦ/ʨ/ȵ` 等）折叠；
+    默认保持声调与点位，不跨方言改写调值。
+  - `detect_input_type()` / `prepare_input()`：识别 IPA / Ye / 中文 / 混合输入，
+    返回规范文本、候选与改动记录；Ye 走 `ye.to_ipa`；中文谐音通过可选
+    `homophone_map` 给出候选，不强行单解。
+  - `NormalizedInput` 结果对象透传 `point` / `dialect`，并可 `to_dict()`。
+- 新增 `tests/test_normalize.py`，覆盖送气归一、调值保留、方言校验、Ye 转换、
+  混合输入与中文谐音候选。
+
 ## [0.6.0] - 2026-12-16
 
 ### 新增

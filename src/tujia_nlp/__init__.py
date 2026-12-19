@@ -18,7 +18,7 @@ Submodules:
     lexicon     open vocabulary packs + shared index / query / bizic layers
 """
 
-from . import corpus, dialects, inventory, lexicon
+from . import corpus, dialects, inventory, lexicon, normalize
 from .dialects import (
     ToneSystem,
     available_tone_systems,
@@ -30,8 +30,10 @@ from .lexicon import (
     Entry,
     LexiconIndex,
     LexiconLookup,
+    fix_shiyong_syls,
     gloss_senses,
     is_southern_entry,
+    normalize_row,
     pack_dir,
     pack_entries,
     pack_lexicon_path,
@@ -39,6 +41,12 @@ from .lexicon import (
     query_senses,
     read_entries,
     strip_tones,
+)
+from .normalize import (
+    NormalizedInput,
+    detect_input_type,
+    normalize_ipa,
+    prepare_input,
 )
 from .tones import (
     CHAO_TONES,
@@ -59,7 +67,7 @@ from .ye import (
     to_ye,
 )
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     "CHAO_TONES",
@@ -67,26 +75,32 @@ __all__ = [
     "Entry",
     "LETTER_TO_CHAO",
     "LexiconIndex",
+    "NormalizedInput",
     "LexiconLookup",
     "ToneSystem",
     "available_dialects",
     "available_tone_systems",
     "corpus",
+    "detect_input_type",
     "dialects",
     "format_syllable",
     "from_letter",
     "from_pack",
     "from_superscript",
+    "fix_shiyong_syls",
+    "normalize_row",
     "gloss_senses",
     "inventory",
     "is_southern_entry",
     "lexicon",
     "normalize",
+    "normalize_ipa",
     "normalize_shape",
     "pack_dir",
     "pack_entries",
     "pack_lexicon_path",
     "pack_manifest",
+    "prepare_input",
     "query_senses",
     "read_entries",
     "split_tone",

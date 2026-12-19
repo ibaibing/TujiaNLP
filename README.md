@@ -76,7 +76,17 @@ to_ye("kaŋ35")                   # "gangf"   legacy input accepted
 to_ipa("gangf")                  # "kã35"    output in the current convention
 format_syllable("la35", "ipa")   # "la³⁵"
 normalize_shape("ʐuo")           # "zuo"
+
+from tujia_nlp import normalize_ipa, prepare_input
+
+normalize_ipa("kha⁵⁵ tsha⁵⁵")          # "kʰa⁵⁵ tsʰa⁵⁵"
+normalize_ipa("mɤe33 la55")             # "mɤe³³ la⁵⁵" (tone values preserved)
+prepare_input("laf gangf").normalized   # "la³⁵ kã³⁵" (Ye converted)
 ```
+
+Orthographic normalisation never rewrites tone values or collapses dialect points:
+`point` / `dialect` are carried through as metadata, and `keep_tone=False` is for
+comparison only.
 
 Notation rules:
 

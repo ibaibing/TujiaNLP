@@ -53,7 +53,16 @@ to_ye("kaŋ35")                   # "gangf"   旧记法输入同样接受
 to_ipa("gangf")                  # "kã35"    输出统一为现行口径
 format_syllable("la35", "ipa")   # "la³⁵"
 normalize_shape("ʐuo")           # "zuo"
+
+from tujia_nlp import normalize_ipa, prepare_input
+
+normalize_ipa("kha⁵⁵ tsha⁵⁵")          # "kʰa⁵⁵ tsʰa⁵⁵"
+normalize_ipa("mɤe33 la55")             # "mɤe³³ la⁵⁵"（保留原调值）
+prepare_input("laf gangf").normalized   # "la³⁵ kã³⁵"（Ye 转 IPA）
 ```
+
+规范化的边界：只统一书写，不改调值、不合并方言点位；`point` / `dialect`
+只做元数据透传，`keep_tone=False` 仅用于临时比较。
 
 记法约定：
 

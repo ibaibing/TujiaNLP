@@ -12,6 +12,8 @@ import json
 import re
 from dataclasses import dataclass, field
 
+from .orthography import normalize_row
+
 POS_CHARS = "名动形数量代副助连介叹拟象"
 TONES = str.maketrans("", "", "0123456789⁰¹²³⁴⁵⁶⁷⁸⁹")
 KEEP = re.compile(r"[^\w\u0234-\u02FF]")
@@ -97,7 +99,7 @@ class LexiconLookup:
                 line = line.strip()
                 if not line:
                     continue
-                r = json.loads(line)
+                r = normalize_row(json.loads(line))
                 ipa = (r.get("w_orth") or r.get("w_ipa") or "").strip()
                 if not ipa:
                     continue

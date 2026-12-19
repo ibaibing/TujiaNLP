@@ -10,6 +10,7 @@ Generic lexicon layers shared by the downstream models:
     tujia_nlp.lexicon.index   entry I/O, southern detection, shape/tone index
     tujia_nlp.lexicon.query   gloss/form lookup, sense normalisation, verification
     tujia_nlp.lexicon.bizic   bizic dictionary.json.gz -> lexicon rows projection
+    tujia_nlp.lexicon.orthography  source-specific orthography repairs on load
 
     from tujia_nlp.lexicon import pack_entries
 
@@ -25,8 +26,9 @@ import json
 import os
 from importlib import resources
 
-from . import bizic, index, query
+from . import bizic, index, orthography, query
 from .index import LexiconIndex, is_southern_entry, read_entries
+from .orthography import fix_shiyong_syls, normalize_row
 from .query import Entry, LexiconLookup, gloss_senses, query_senses, strip_tones
 
 DEFAULT_PACK = "tujia-open-core"
@@ -84,6 +86,9 @@ __all__ = [
     "LexiconIndex",
     "LexiconLookup",
     "bizic",
+    "fix_shiyong_syls",
+    "normalize_row",
+    "orthography",
     "gloss_senses",
     "index",
     "is_southern_entry",
