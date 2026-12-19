@@ -10,6 +10,7 @@ from tujia_nlp.normalize import detect_input_type
         ("kha⁵⁵ tsha⁵⁵", "kʰa⁵⁵ tsʰa⁵⁵"),
         ("phu⁵⁵ tha⁵⁵", "pʰu⁵⁵ tʰa⁵⁵"),
         ("tɕhi⁵⁵", "tɕʰi⁵⁵"),
+        ("ʨhi⁵⁵ ʦha⁵⁵", "tɕʰi⁵⁵ tsʰa⁵⁵"),
         ("kʰ a⁵⁵", "kʰa⁵⁵"),
         ("ka ⁵⁵", "ka⁵⁵"),
         ("lia21ɕi21ke35tʰa⁵⁵", "lia²¹ɕi²¹ke³⁵tʰa⁵⁵"),
@@ -20,6 +21,11 @@ from tujia_nlp.normalize import detect_input_type
 )
 def test_normalize_ipa_orthography(raw, expected):
     assert normalize_ipa(raw) == expected
+
+
+def test_normalize_ipa_ignores_non_chao_superscript_noise():
+    assert normalize_ipa("a⁶⁰") == "a⁶⁰"
+    assert normalize_ipa("la⁵⁵ a⁶⁰") == "la⁵⁵ a⁶⁰"
 
 
 def test_normalize_ipa_preserves_southern_tones_by_default():

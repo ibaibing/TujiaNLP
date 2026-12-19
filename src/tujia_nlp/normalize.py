@@ -47,9 +47,10 @@ _SYMBOL_MAP = {
 _VOWEL_BASES = set("aeiouyɑæʌɒɤəɛɔɯɨʉɿʅøœɐɪʊɘɜɵɶ")
 _EDGE_PUNCT = "，。！？、；：,.!?;:()（）[]【】{}…—-\"'“”‘’"
 
-# Two-digit Chao tones (ASCII or superscript) immediately after a letter.
+# Two-digit Chao tones (ASCII or superscript 1-5) immediately after a letter.
+_CHAO_SUP = "¹²³⁴⁵"
 _TONE_SEQ_RE = re.compile(
-    rf"(?<=[^\W\d_])([1-5]{{2}}|[{TONE_CHARS}]{{2}})(?![0-9{TONE_CHARS}])"
+    rf"(?<=[^\W\d_])([1-5]{{2}}|[{_CHAO_SUP}]{{2}})(?![0-9{TONE_CHARS}])"
 )
 # Two-digit ASCII tones after a letter -- used only to recognise IPA-like runs.
 _ASCII_TONE_RE = re.compile(r"(?<=[^\W\d_])[1-5]{2}(?![0-9])")
@@ -116,13 +117,15 @@ def _clean_symbols(text: str, changes: set[str]) -> str:
     out = unicodedata.normalize("NFC", text)
     if out != text:
         changes.add("unicode_nfc")
-    fixed = _ASPIRATION_RE.sub(lambda m: m.group(1) + "ʰ", out)
-    if fixed != out:
-        changes.add("aspiration")
-    out = fixed
+    # Fold symbol ligatures first so ʨh/ʦh are seen as tɕh/tsh by the
+    # aspiration pass below.
     fixed = "".join(_SYMBOL_MAP.get(ch, ch) for ch in out)
     if fixed != out:
         changes.add("symbol_variants")
+    out = fixed
+    fixed = _ASPIRATION_RE.sub(lambda m: m.group(1) + "ʰ", out)
+    if fixed != out:
+        changes.add("aspiration")
     return fixed
 
 
